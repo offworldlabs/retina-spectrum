@@ -15,6 +15,8 @@ The server runs on port 3020 and serves two UIs:
 
 Use `/` for a site survey. Use `/debug` for development and signal investigation.
 
+The server listens on `0.0.0.0` by default. `RETINA_SPECTRUM_HOST` sets the listen address. The retina-node desktop compose sets it to `127.0.0.1`, so the analyser is reachable only from the computer itself.
+
 ## Docker image
 
 The image is built for linux/arm64 (Raspberry Pi) and linux/amd64 (x86_64 desktops).
