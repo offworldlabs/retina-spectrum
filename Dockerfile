@@ -13,10 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # SDRplay API — same install pattern as blah2-arm Dockerfile
-# Binaries sourced from blah2-arm/lib/sdrplay-3.15.2/arm64/ (same version, same repo)
+# Binaries copied byte-identical from blah2-arm/lib/sdrplay-3.15.2/<arch>/ and picked by TARGETARCH
+ARG TARGETARCH
 COPY lib/*.h /usr/local/include/
-COPY lib/arm64/libsdrplay_api.so.3.15 /usr/local/lib/libsdrplay_api.so.3.15
-COPY lib/arm64/sdrplay_apiService /usr/local/bin/sdrplay_apiService
+COPY lib/${TARGETARCH}/libsdrplay_api.so.3.15 /usr/local/lib/libsdrplay_api.so.3.15
+COPY lib/${TARGETARCH}/sdrplay_apiService /usr/local/bin/sdrplay_apiService
 RUN chmod 644 /usr/local/lib/libsdrplay_api.so.3.15 && \
     ln -s libsdrplay_api.so.3.15 /usr/local/lib/libsdrplay_api.so.3 && \
     ln -s libsdrplay_api.so.3.15 /usr/local/lib/libsdrplay_api.so && \

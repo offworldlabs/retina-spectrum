@@ -973,8 +973,12 @@ int main(int argc, char *argv[])
         }
     });
 
-    std::cerr << "[retina-spectrum] listening on :" << HTTP_PORT << std::endl;
-    svr.listen("0.0.0.0", HTTP_PORT);
+    const char* host_env = std::getenv("RETINA_SPECTRUM_HOST");
+    std::string listen_host = (host_env && *host_env) ? host_env : "0.0.0.0";
+    std::cerr << "[retina-spectrum] listening on " << listen_host << ":" << HTTP_PORT << std::endl;
+    if (!svr.listen(listen_host, HTTP_PORT)) {
+        std::cerr << "[retina-spectrum] cannot listen on " << listen_host << ":" << HTTP_PORT << std::endl;
+    }
 
     // Cleanup
     if (g_sweep_thread.joinable()) g_sweep_thread.join();
