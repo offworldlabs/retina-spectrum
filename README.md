@@ -15,6 +15,14 @@ The server runs on port 3020 and serves two UIs:
 
 Use `/` for a site survey. Use `/debug` for development and signal investigation.
 
+The server listens on `0.0.0.0` by default. `RETINA_SPECTRUM_HOST` sets the listen address. The retina-node desktop compose sets it to `127.0.0.1`, so the analyser is reachable only from the computer itself.
+
+## Docker image
+
+The image is built for linux/arm64 (Raspberry Pi) and linux/amd64 (x86_64 desktops).
+The SDRplay API 3.15.2 library and service are vendored per architecture in `lib/arm64/` and `lib/amd64/`.
+They are byte-identical copies of blah2-arm `lib/sdrplay-3.15.2/<arch>/`, and the Dockerfile picks them by `TARGETARCH`.
+
 ## Running on hardware (Raspberry Pi)
 
 **Hardware required:**
