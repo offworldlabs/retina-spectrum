@@ -139,6 +139,29 @@ sudo pkill -9 -f sdrplay_apiService
 
 Note: `-f` is required — the process name exceeds Linux's 15-character comm limit so `-x` silently matches nothing.
 
+### Runtime base image
+
+The runtime stage is pinned to `debian:bookworm-20261123-slim`, by tag and digest, and the build
+fails if its glibc is not `2.36-9+deb12u14`.
+
+The SDRplay client library in this image talks to the host's `sdrplay_apiService` through
+process-shared condition variables in `/dev/shm`. Debian's glibc `2.36-9+deb12u15` changed how
+condition variables work inside (the fix for upstream glibc bug 25847), and when the client and
+the service run different glibc builds the service's wakeups are lost. The client then only reads
+samples when its timed wait expires. Measured on a node (owl-ded9, 2026-12-31): sweep passes took
+27.9 s with a deb12u15 service against this image's deb12u14 client, and 1.9 s with both on
+deb12u14. blah2 hit the same problem (about 10% of its samples) and is pinned the same way; see
+blah2-arm's `docs/runtime-base-image.md`.
+
+The nodes' hosts run `2.36-9+rpt2+deb12u14`. Move this pin only in the same release that moves
+the hosts' glibc, and check a sweep on a node afterwards: passes should take about 2 s.
+
+Check an image's glibc:
+
+```bash
+docker run --rm --entrypoint sh <image> -c '/lib/$(uname -m)-linux-gnu/libc.so.6 | head -1'
+```
+
 ## Architecture
 
 - `src/main.cpp` — sweep thread, SSE broadcast, HTTP API (cpp-httplib)
